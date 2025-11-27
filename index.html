@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Hotel | Control de Rentas</title>
+    <!-- Tailwind CSS (Para el diseño bonito) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter (Letra moderna) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 (Para las alertas elegantes) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <!-- Barra de Navegación -->
+    <nav class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-hotel text-2xl"></i>
+                    <span class="font-bold text-xl tracking-wide">ADMINISTRACIÓN GRAND HOTEL</span>
+                </div>
+                <div class="hidden md:flex text-sm bg-indigo-700 px-3 py-1 rounded-full items-center gap-2">
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    Sistema en Línea
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- SECCIÓN IZQUIERDA: Formulario de Registro -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden sticky top-24">
+                    <div class="bg-indigo-50 p-6 border-b border-indigo-100">
+                        <h2 class="text-xl font-bold text-indigo-900 flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus text-indigo-500"></i> Nuevo Registro
+                        </h2>
+                        <p class="text-sm text-indigo-600 mt-1">Registrar entrada de huésped</p>
+                    </div>
+                    
+                    <div class="p-6 space-y-5">
+                        <!-- Input Habitación -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">No. Habitación</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-door-closed text-gray-400"></i>
+                                </div>
+                                <input type="number" id="habID" class="pl-10 block w-full border-gray-300 rounded-lg border focus:ring-indigo-500 focus:border-indigo-500 p-2.5 bg-gray-50 transition-colors" placeholder="Ej. 101">
+                            </div>
+                        </div>
+
+                        <!-- Input Huésped -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Huésped</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-user text-gray-400"></i>
+                                </div>
+                                <input type="text" id="huesped" class="pl-10 block w-full border-gray-300 rounded-lg border focus:ring-indigo-500 focus:border-indigo-500 p-2.5 bg-gray-50 transition-colors" placeholder="Nombre completo">
+                            </div>
+                        </div>
+
+                        <!-- Input Costo -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tarifa por Noche ($)</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-dollar-sign text-gray-400"></i>
+                                </div>
+                                <input type="number" id="costo" class="pl-10 block w-full border-gray-300 rounded-lg border focus:ring-indigo-500 focus:border-indigo-500 p-2.5 bg-gray-50 transition-colors" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <!-- Botón Registrar -->
+                        <button onclick="crearRenta()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-indigo-200 transition-all transform hover:-translate-y-1 flex justify-center items-center gap-2">
+                            <i class="fa-solid fa-check"></i> Registrar Entrada
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DERECHA: Tabla de Rentas -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px]">
+                    <div class="bg-white p-6 border-b border-gray-100 flex justify-between items-center flex-wrap gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-indigo-500"></i> Panel de Habitaciones
+                            </h2>
+                            <p class="text-sm text-gray-500 mt-1">Gestión de rentas activas e historial</p>
+                        </div>
+                        <button onclick="cargarRentas()" class="text-indigo-600 hover:bg-indigo-50 px-4 py-2 rounded-lg transition-colors text-sm font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-arrows-rotate"></i> Actualizar Tabla
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                    <th class="p-4 font-semibold">ID</th>
+                                    <th class="p-4 font-semibold">Habitación</th>
+                                    <th class="p-4 font-semibold">Huésped</th>
+                                    <th class="p-4 font-semibold">Entrada</th>
+                                    <th class="p-4 font-semibold text-center">Estado</th>
+                                    <th class="p-4 font-semibold text-right">Total</th>
+                                    <th class="p-4 font-semibold text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaRentas" class="divide-y divide-gray-100 text-sm">
+                                <!-- Las filas se generan con JS aquí abajo -->
+                                <tr>
+                                    <td colspan="7" class="text-center p-8 text-gray-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><br>Cargando datos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-gray-400 text-sm py-6 border-t">
+        <p>&copy; 2025 Grand Hotel System. Módulo de Go + Frontend HTML.</p>
+    </footer>
+
+    <!-- Lógica JavaScript (Conecta con Go) -->
+    <script>
+        const API_URL = "http://localhost:8080/rentas";
+
+        // Función para cargar las rentas desde Go
+        async function cargarRentas() {
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error("Error en la red");
+                const rentas = await res.json();
+                
+                const tbody = document.getElementById('tablaRentas');
+                tbody.innerHTML = '';
+
+                if (rentas.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-gray-400">No hay rentas registradas</td></tr>`;
+                    return;
+                }
+
+                // Ordenar para ver las más recientes primero
+                rentas.sort((a, b) => b.id - a.id);
+
+                rentas.forEach(r => {
+                    const fecha = new Date(r.fecha_entrada).toLocaleString('es-MX', { 
+                        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                    });
+                    
+                    let estadoBadge = '';
+                    let btnAccion = '';
+                    let rowClass = 'hover:bg-gray-50 transition-colors';
+
+                    if (r.estado === 'ACTIVA') {
+                        estadoBadge = `<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold border border-green-200 shadow-sm flex items-center justify-center gap-1 w-fit mx-auto"><div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div> ACTIVA</span>`;
+                        btnAccion = `
+                            <button onclick="checkOut(${r.id})" class="bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1 mx-auto">
+                                <i class="fa-solid fa-right-from-bracket"></i> Salida
+                            </button>`;
+                        rowClass += " bg-white";
+                    } else {
+                        estadoBadge = `<span class="bg-gray-100 text-gray-500 px-3 py-1 rounded-full text-xs font-bold border border-gray-200 flex items-center justify-center gap-1 w-fit mx-auto"><i class="fa-solid fa-check"></i> CERRADA</span>`;
+                        btnAccion = `<span class="text-gray-300 text-xs text-center block">-</span>`;
+                        rowClass += " bg-gray-50 opacity-75 grayscale-[0.5]";
+                    }
+
+                    const fila = `
+                        <tr class="${rowClass}">
+                            <td class="p-4 font-mono text-gray-500">#${r.id}</td>
+                            <td class="p-4 font-bold text-gray-700 text-lg">${r.habitacion_id}</td>
+                            <td class="p-4 font-medium text-gray-800">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                        ${r.huesped_nombre.charAt(0).toUpperCase()}
+                                    </div>
+                                    ${r.huesped_nombre}
+                                </div>
+                            </td>
+                            <td class="p-4 text-xs text-gray-500">${fecha}</td>
+                            <td class="p-4">${estadoBadge}</td>
+                            <td class="p-4 font-bold text-gray-800 text-right">$${r.total_pagar.toFixed(2)}</td>
+                            <td class="p-4">${btnAccion}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += fila;
+                });
+            } catch (error) {
+                console.error("Error conectando a Go:", error);
+                document.getElementById('tablaRentas').innerHTML = `
+                    <tr><td colspan="7" class="text-center p-8 text-red-500">
+                        <i class="fa-solid fa-circle-exclamation text-2xl mb-2"></i><br>
+                        No se pudo conectar con el servidor.<br>
+                        <span class="text-xs text-gray-400">Asegúrate de ejecutar "go run main.go"</span>
+                    </td></tr>`;
+            }
+        }
+
+        // Función para enviar datos a Go (Check-in)
+        async function crearRenta() {
+            const habID = document.getElementById('habID').value;
+            const huesped = document.getElementById('huesped').value;
+            const costo = document.getElementById('costo').value;
+
+            if (!habID || !huesped || !costo) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Faltan datos',
+                    text: 'Por favor completa todos los campos del formulario.',
+                    confirmButtonColor: '#4f46e5'
+                });
+                return;
+            }
+
+            const data = {
+                habitacion_id: parseInt(habID),
+                huesped_nombre: huesped,
+                costo_por_noche: parseFloat(costo)
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if(res.ok) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Registrado!',
+                        text: 'El huésped ha sido registrado correctamente.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    // Limpiar campos
+                    document.getElementById('habID').value = '';
+                    document.getElementById('huesped').value = '';
+                    document.getElementById('costo').value = '';
+                    cargarRentas();
+                }
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo conectar al servidor' });
+            }
+        }
+
+        // Función para Cobrar (Check-out)
+        function checkOut(id) {
+            Swal.fire({
+                title: '¿Finalizar estancia?',
+                text: "Se calculará el total a pagar y se cerrará la cuenta.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4f46e5',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sí, finalizar y cobrar',
+                cancelButtonText: 'Cancelar'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const res = await fetch(`${API_URL}/checkout?id=${id}`, { method: 'PUT' });
+                        const data = await res.json();
+                        
+                        Swal.fire({
+                            title: 'Salida Exitosa',
+                            html: `
+                                <div class="text-center">
+                                    <p class="text-gray-600 mb-2">Total a cobrar:</p>
+                                    <p class="text-4xl font-bold text-green-600">$${data.renta.total_pagar.toFixed(2)}</p>
+                                    <p class="text-sm text-gray-400 mt-2">Días cobrados: ${data.dias_cobrados}</p>
+                                </div>
+                            `,
+                            icon: 'success',
+                            confirmButtonColor: '#4f46e5'
+                        });
+                        cargarRentas();
+                    } catch (e) {
+                        Swal.fire('Error', 'Hubo un problema al procesar la salida', 'error');
+                    }
+                }
+            })
+        }
+
+        // Cargar datos al iniciar la página
+        cargarRentas();
+    </script>
+</body>
+</html>
